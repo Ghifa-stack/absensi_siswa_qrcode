@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistem Absensi Digital Siswa
 
-## Getting Started
+Aplikasi web responsif (_mobile-first_) untuk menggantikan absensi manual sekolah dengan absensi QR Code dinamis dan rekap kehadiran otomatis.
 
-First, run the development server:
+## Prasyarat
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js 20+ (disarankan Node 22+) & npm
+- Docker Desktop (atau PostgreSQL 16 + object storage S3-compatible)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menjalankan Proyek dari Nol
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Salin konfigurasi environment**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   cp .env.example .env
+   ```
 
-## Learn More
+   _(Di Windows PowerShell: `Copy-Item .env.example .env`)_
 
-To learn more about Next.js, take a look at the following resources:
+2. **Pasang dependensi**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm install
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. **Jalankan PostgreSQL 16 & MinIO via Docker Compose**
 
-## Deploy on Vercel
+   ```bash
+   npm run db:up
+   ```
+   - PostgreSQL berjalan di `localhost:5432`
+   - MinIO S3 API berjalan di `localhost:9000` dan Console di `localhost:9001`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. **Jalankan migrasi Prisma & isi data awal (seed)**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   ```
+
+5. **Jalankan server pengembangan**
+   ```bash
+   npm run dev
+   ```
+   Buka `http://localhost:3000`.
+
+## Skrip yang Tersedia
+
+- `npm run dev` — Menjalankan server pengembangan Next.js
+- `npm run build` — Build produksi Next.js
+- `npm run lint` — Menjalankan ESLint
+- `npm run typecheck` — Pemeriksaan TypeScript (`tsc --noEmit`)
+- `npm run format:check` — Pemeriksaan format Prettier
+- `npm run test` — Menjalankan unit test dengan Vitest
+- `npm run db:migrate` — Menjalankan migrasi database Prisma (`dev`)
+- `npm run db:seed` — Mengisi data dummy awal ke database
+- `npm run db:up` / `npm run db:down` — Menyalakan / menghentikan container Docker

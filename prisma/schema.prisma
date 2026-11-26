@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SISWA
+  GURU
+  WALI_KELAS
+  ADMIN
+  PIMPINAN
+  ORANG_TUA
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum AttendanceStatus {
+  HADIR
+  TERLAMBAT
+  IZIN
+  SAKIT
+  ALPA
+}
+
+enum AttendanceMethod {
+  QR
+  MANUAL
+  LEAVE
+}
+
+enum LeaveType {
+  IZIN
+  SAKIT
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id             String   @id @default(cuid())
+  role           Role
+  identifier     String   @unique
+  name           String
+  passwordHash   String
+  isActive       Boolean  @default(true)
+  activeDeviceId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  student        Student?
+  parent         Parent?
+  teacher        Teacher?
+  reviewedLeaves LeaveRequest[] @relation("ReviewedBy")
+  auditLogs      AuditLog[]     @relation("AuditActor")
+
+  @@index([role])
+}
+
+model Student {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  nis           String   @unique
+  classId       String
+  parentContact String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class         Class           @relation(fields: [classId], references: [id], onDelete: Restrict)
+  parents       ParentStudent[]
+  attendances   Attendance[]
+  leaveRequests LeaveRequest[]
+
+  @@index([classId])
+}
+
+model Parent {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  phone     String?
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students ParentStudent[]
+}
+
+model ParentStudent {
+  parentId     String
+  studentId    String
+  relationship String @default("ORANG_TUA")
+
+  parent  Parent  @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([parentId, studentId])
+  @@index([studentId])
+}
+
+model Teacher {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  nip       String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  homeroomClasses Class[]    @relation("HomeroomTeacher")
+  schedules       Schedule[]
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classes Class[]
+}
+
+model Class {
+  id                String   @id @default(cuid())
+  name              String
+  academicYearId    String
+  homeroomTeacherId String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  homeroomTeacher Teacher?     @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
+  students        Student[]
+  schedules       Schedule[]
+
+  @@unique([name, academicYearId])
+  @@index([academicYearId])
+  @@index([homeroomTeacherId])
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  code      String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schedules Schedule[]
+}
+
+model Schedule {
+  id        String   @id @default(cuid())
+  classId   String
+  subjectId String
+  teacherId String
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  class     Class               @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject   Subject             @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher   Teacher             @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  sessions  AttendanceSession[]
+
+  @@index([classId, dayOfWeek])
+  @@index([teacherId, dayOfWeek])
+}
+
+model AttendanceSession {
+  id                   String        @id @default(cuid())
+  scheduleId           String
+  date                 DateTime      @db.Date
+  status               SessionStatus @default(OPEN)
+  openedAt             DateTime      @default(now())
+  closedAt             DateTime?
+  lateToleranceMinutes Int           @default(10)
+  qrSecretVersion      Int           @default(1)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  schedule    Schedule     @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  attendances Attendance[]
+
+  @@unique([scheduleId, date])
+  @@index([date, status])
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  sessionId  String
+  studentId  String
+  status     AttendanceStatus
+  scannedAt  DateTime?
+  method     AttendanceMethod
+  deviceInfo String?
+  ip         String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  session AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+}
+
+model LeaveRequest {
+  id            String      @id @default(cuid())
+  studentId     String
+  dateFrom      DateTime    @db.Date
+  dateTo        DateTime    @db.Date
+  type          LeaveType
+  reason        String
+  attachmentUrl String?
+  status        LeaveStatus @default(PENDING)
+  reviewedBy    String?
+  reviewNote    String?
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  student  Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reviewer User?   @relation("ReviewedBy", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([studentId, status])
+  @@index([dateFrom, dateTo])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  entity    String
+  entityId  String
+  action    String
+  actorId   String
+  before    Json?
+  after     Json?
+  reason    String
+  createdAt DateTime @default(now())
+
+  actor User @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entity, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+}
+
+model NotificationLog {
+  id        String              @id @default(cuid())
+  recipient String
+  channel   NotificationChannel
+  template  String
+  status    NotificationStatus  @default(PENDING)
+  payload   Json?
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Setting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
