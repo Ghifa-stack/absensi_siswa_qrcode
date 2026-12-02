@@ -1,9 +1,12 @@
+import { requirePageAuth } from "@/lib/auth/session";
 import { RolePlaceholder } from "@/components/layout/role-placeholder";
 
-export default function SiswaPage() {
+export default async function SiswaPage() {
+  const user = await requirePageAuth(["SISWA"]);
+
   return (
     <RolePlaceholder
-      role="SISWA"
+      user={user}
       title="Portal Siswa"
       href="/siswa"
       summary="Ruang kerja siswa untuk memindai QR absensi kelas, melihat riwayat kehadiran, dan mengajukan izin atau sakit."

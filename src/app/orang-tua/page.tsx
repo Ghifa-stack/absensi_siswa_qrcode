@@ -1,9 +1,12 @@
+import { requirePageAuth } from "@/lib/auth/session";
 import { RolePlaceholder } from "@/components/layout/role-placeholder";
 
-export default function OrangTuaPage() {
+export default async function OrangTuaPage() {
+  const user = await requirePageAuth(["ORANG_TUA"]);
+
   return (
     <RolePlaceholder
-      role="ORANG_TUA"
+      user={user}
       title="Portal Orang Tua"
       href="/orang-tua"
       summary="Ruang kerja orang tua atau wali murid untuk memantau kehadiran harian anak dan riwayat notifikasi ketidakhadiran."

@@ -1,35 +1,35 @@
-import { Clock, Layers } from "lucide-react";
-import type { UserRole } from "@/lib/auth/roles";
-import { AppShell } from "@/components/layout/app-shell";
+import { CheckCircle2, Layers } from "lucide-react";
+import type { VerifiedSessionUser } from "@/lib/auth/session";
+import { AuthenticatedShell } from "@/components/layout/authenticated-shell";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface RolePlaceholderProps {
-  role: UserRole;
+  user: VerifiedSessionUser;
   title: string;
   href: string;
   summary: string;
   plannedModules: readonly string[];
 }
 
-/** Shared placeholder view for each role route during Phase 0 setup. */
-export function RolePlaceholder({
-  role,
+/** Authenticated workspace placeholder for non-admin roles before subsequent feature phases. */
+export async function RolePlaceholder({
+  user,
   title,
   href,
   summary,
   plannedModules,
 }: RolePlaceholderProps) {
   return (
-    <AppShell roleLabel={title} currentPath={href}>
+    <AuthenticatedShell roleLabel={title} currentPath={href} user={user}>
       <div className="space-y-6">
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="outline">{role}</Badge>
+              <Badge variant="outline">{user.role}</Badge>
               <Badge variant="secondary" className="gap-1">
-                <Clock className="size-3" />
-                Belum Aktif
+                <CheckCircle2 className="size-3" />
+                Sesi Aktif
               </Badge>
             </div>
             <CardTitle className="text-xl">{title}</CardTitle>
@@ -37,8 +37,9 @@ export function RolePlaceholder({
           </CardHeader>
           <CardContent>
             <div className="rounded-lg border border-dashed bg-muted/40 p-4 text-sm text-muted-foreground">
-              Halaman ini merupakan placeholder fondasi pada Fase 0. Autentikasi, otorisasi peran,
-              dan fitur operasional akan ditambahkan pada fase berikutnya.
+              Anda masuk sebagai <strong>{user.name}</strong> ({user.identifier}). Autentikasi dan
+              pembatasan satu perangkat aktif sudah bekerja. Modul operasional peran ini akan
+              dibangun pada fase berikutnya.
             </div>
           </CardContent>
         </Card>
@@ -50,7 +51,7 @@ export function RolePlaceholder({
               <span>Modul yang Direncanakan</span>
             </CardTitle>
             <CardDescription>
-              Ringkasan fitur yang akan tersedia untuk peran {title.toLowerCase()}.
+              Daftar fitur untuk peran {title.toLowerCase()} pada fase selanjutnya.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -67,6 +68,6 @@ export function RolePlaceholder({
           </CardContent>
         </Card>
       </div>
-    </AppShell>
+    </AuthenticatedShell>
   );
 }

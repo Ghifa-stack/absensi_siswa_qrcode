@@ -1,9 +1,10 @@
+import bcrypt from "bcryptjs";
 import { PrismaClient, Role } from "@prisma/client";
 import { DEFAULT_SETTINGS } from "../src/lib/attendance-rules/constants";
 
 const prisma = new PrismaClient();
 
-const PLACEHOLDER_PASSWORD_HASH = "$2b$12$PLACEHOLDER_HASH_NOT_FOR_LOGIN_PHASE_0";
+const DEFAULT_DEV_PASSWORD = "Sekolah123!";
 
 const STUDENT_NAMES = [
   "Aditya Pratama",
@@ -39,8 +40,20 @@ const STUDENT_NAMES = [
 ] as const;
 
 async function main(): Promise<void> {
+  const passwordHash = await bcrypt.hash(DEFAULT_DEV_PASSWORD, 10);
+
   // 1. Default application settings
   const settingsData = [
+    {
+      key: "SCHOOL_NAME",
+      value: "SMA Negeri 1 Nusantara",
+      description: "Nama resmi sekolah yang tampil di portal dan laporan",
+    },
+    {
+      key: "SCHOOL_LOGO_URL",
+      value: "",
+      description: "Path atau URL logo sekolah",
+    },
     {
       key: "LATE_TOLERANCE_MINUTES",
       value: DEFAULT_SETTINGS.LATE_TOLERANCE_MINUTES,
@@ -81,16 +94,46 @@ async function main(): Promise<void> {
     });
   }
 
-  // 2. 1 Admin
+  // 2. 1 Admin + 1 Pimpinan sample account
   await prisma.user.upsert({
     where: { identifier: "admin@sekolah.sch.id" },
-    update: { name: "Admin Tata Usaha", role: Role.ADMIN, isActive: true },
+    update: {
+      name: "Admin Tata Usaha",
+      email: "admin@sekolah.sch.id",
+      role: Role.ADMIN,
+      passwordHash,
+      isActive: true,
+      mustChangePassword: false,
+    },
     create: {
       role: Role.ADMIN,
       identifier: "admin@sekolah.sch.id",
+      email: "admin@sekolah.sch.id",
       name: "Admin Tata Usaha",
-      passwordHash: PLACEHOLDER_PASSWORD_HASH,
+      passwordHash,
       isActive: true,
+      mustChangePassword: false,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { identifier: "kepsek@sekolah.sch.id" },
+    update: {
+      name: "Drs. Hendro Wijanarko, M.Pd.",
+      email: "kepsek@sekolah.sch.id",
+      role: Role.PIMPINAN,
+      passwordHash,
+      isActive: true,
+      mustChangePassword: false,
+    },
+    create: {
+      role: Role.PIMPINAN,
+      identifier: "kepsek@sekolah.sch.id",
+      email: "kepsek@sekolah.sch.id",
+      name: "Drs. Hendro Wijanarko, M.Pd.",
+      passwordHash,
+      isActive: true,
+      mustChangePassword: false,
     },
   });
 
@@ -99,18 +142,21 @@ async function main(): Promise<void> {
     {
       identifier: "198001012005011001",
       nip: "198001012005011001",
+      email: "budi.santoso@sekolah.sch.id",
       name: "Budi Santoso, S.Pd.",
       role: Role.WALI_KELAS,
     },
     {
       identifier: "198205142008012002",
       nip: "198205142008012002",
+      email: "siti.aminah@sekolah.sch.id",
       name: "Siti Aminah, M.Pd.",
       role: Role.WALI_KELAS,
     },
     {
       identifier: "198709222011011003",
       nip: "198709222011011003",
+      email: "andi.prasetyo@sekolah.sch.id",
       name: "Andi Prasetyo, S.Si.",
       role: Role.GURU,
     },
@@ -120,13 +166,22 @@ async function main(): Promise<void> {
   for (const item of teacherSeeds) {
     const user = await prisma.user.upsert({
       where: { identifier: item.identifier },
-      update: { name: item.name, role: item.role, isActive: true },
+      update: {
+        name: item.name,
+        email: item.email,
+        role: item.role,
+        passwordHash,
+        isActive: true,
+        mustChangePassword: false,
+      },
       create: {
         role: item.role,
         identifier: item.identifier,
+        email: item.email,
         name: item.name,
-        passwordHash: PLACEHOLDER_PASSWORD_HASH,
+        passwordHash,
         isActive: true,
+        mustChangePassword: false,
       },
     });
 
@@ -202,13 +257,20 @@ async function main(): Promise<void> {
 
     const user = await prisma.user.upsert({
       where: { identifier: nis },
-      update: { name, role: Role.SISWA, isActive: true },
+      update: {
+        name,
+        role: Role.SISWA,
+        passwordHash,
+        isActive: true,
+        mustChangePassword: false,
+      },
       create: {
         role: Role.SISWA,
         identifier: nis,
         name,
-        passwordHash: PLACEHOLDER_PASSWORD_HASH,
+        passwordHash,
         isActive: true,
+        mustChangePassword: false,
       },
     });
 
@@ -257,7 +319,6 @@ async function main(): Promise<void> {
     throw new Error("Failed to seed required subjects");
   }
 
-  // Reset sample schedules for these two classes to keep seed idempotent
   await prisma.schedule.deleteMany({
     where: { classId: { in: [classOne.id, classTwo.id] } },
   });
@@ -336,13 +397,22 @@ async function main(): Promise<void> {
   for (const item of parentSeeds) {
     const user = await prisma.user.upsert({
       where: { identifier: item.identifier },
-      update: { name: item.name, role: Role.ORANG_TUA, isActive: true },
+      update: {
+        name: item.name,
+        email: item.email,
+        role: Role.ORANG_TUA,
+        passwordHash,
+        isActive: true,
+        mustChangePassword: false,
+      },
       create: {
         role: Role.ORANG_TUA,
         identifier: item.identifier,
+        email: item.email,
         name: item.name,
-        passwordHash: PLACEHOLDER_PASSWORD_HASH,
+        passwordHash,
         isActive: true,
+        mustChangePassword: false,
       },
     });
 
@@ -374,7 +444,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    "Seed selesai: 1 admin, 3 guru, 1 tahun ajaran aktif, 2 kelas, 30 siswa, 4 mata pelajaran, 6 jadwal contoh, 2 orang tua, 6 pengaturan default."
+    "Seed selesai: 1 admin, 1 pimpinan, 3 guru, 1 tahun ajaran aktif, 2 kelas, 30 siswa, 4 mata pelajaran, 6 jadwal contoh, 2 orang tua, 8 pengaturan default."
   );
 }
 

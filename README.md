@@ -45,6 +45,17 @@ Aplikasi web responsif (_mobile-first_) untuk menggantikan absensi manual sekola
    ```
    Buka `http://localhost:3000`.
 
+## Akun Uji Lokal (Seed)
+
+Seluruh akun contoh hasil `npm run db:seed` memakai kata sandi default: **`Sekolah123!`**
+
+- **Admin**: `admin@sekolah.sch.id`
+- **Pimpinan**: `kepsek@sekolah.sch.id`
+- **Wali Kelas**: `198001012005011001` / `198205142008012002`
+- **Guru Mapel**: `198709222011011003`
+- **Siswa**: `2026001` s.d. `2026030`
+- **Orang Tua**: `orangtua1@contoh.sch.id` / `orangtua2@contoh.sch.id`
+
 ## Skrip yang Tersedia
 
 - `npm run dev` — Menjalankan server pengembangan Next.js
