@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
+  CalendarClock,
   CalendarRange,
   FileSpreadsheet,
   GraduationCap,
@@ -27,6 +28,7 @@ export default async function AdminPage() {
     teacherCount,
     classCount,
     subjectCount,
+    scheduleCount,
     parentCount,
     activeYear,
     recentLogs,
@@ -35,6 +37,7 @@ export default async function AdminPage() {
     prisma.teacher.count(),
     prisma.class.count(),
     prisma.subject.count(),
+    prisma.schedule.count(),
     prisma.parent.count(),
     prisma.academicYear.findFirst({ where: { isActive: true } }),
     prisma.auditLog.findMany({
@@ -72,6 +75,13 @@ export default async function AdminPage() {
       description: "Kelola daftar mata pelajaran dan kode mata pelajaran.",
       href: "/admin/mapel",
       icon: BookOpen,
+    },
+    {
+      title: "Jadwal Pelajaran",
+      value: `${scheduleCount} jadwal`,
+      description: "Atur jadwal mengajar per kelas dan deteksi bentrok otomatis.",
+      href: "/admin/jadwal",
+      icon: CalendarClock,
     },
     {
       title: "Tahun Ajaran",

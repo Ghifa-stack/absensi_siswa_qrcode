@@ -1,21 +1,13 @@
 import { requirePageAuth } from "@/lib/auth/session";
-import { RolePlaceholder } from "@/components/layout/role-placeholder";
+import { AuthenticatedShell } from "@/components/layout/authenticated-shell";
+import { TeacherTodaySchedules } from "@/components/guru/teacher-today-schedules";
 
 export default async function GuruPage() {
   const user = await requirePageAuth(["GURU", "WALI_KELAS"]);
 
   return (
-    <RolePlaceholder
-      user={user}
-      title="Portal Guru"
-      href="/guru"
-      summary="Ruang kerja guru pengajar untuk membuka sesi absensi, menayangkan QR dinamis, dan memantau kehadiran siswa secara real-time."
-      plannedModules={[
-        "Jadwal Mengajar Hari Ini",
-        "Layar QR Dinamis (Rotasi 25 Detik)",
-        "Pemantauan Kehadiran Langsung (SSE)",
-        "Penutupan Sesi & Absensi Manual",
-      ]}
-    />
+    <AuthenticatedShell roleLabel="Portal Guru • Jadwal Hari Ini" currentPath="/guru" user={user}>
+      <TeacherTodaySchedules />
+    </AuthenticatedShell>
   );
 }
