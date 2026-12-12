@@ -15,8 +15,9 @@ import { requirePageAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { AuthenticatedShell } from "@/components/layout/authenticated-shell";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default async function AdminPage() {
   const user = await requirePageAuth(["ADMIN"]);
@@ -135,14 +136,16 @@ export default async function AdminPage() {
                   <p className="text-xs text-muted-foreground">{item.description}</p>
                 </CardHeader>
                 <CardContent className="pt-2">
-                  <Button
-                    variant="outline"
-                    className="min-h-11 w-full justify-between"
-                    render={<Link href={item.href} />}
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "min-h-11 w-full justify-between"
+                    )}
                   >
                     <span>Kelola</span>
                     <ArrowRight className="size-4" />
-                  </Button>
+                  </Link>
                 </CardContent>
               </Card>
             );
@@ -158,14 +161,12 @@ export default async function AdminPage() {
               </CardTitle>
               <CardDescription>5 perubahan data master terakhir</CardDescription>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="min-h-11"
-              render={<Link href="/admin/audit-log" />}
+            <Link
+              href="/admin/audit-log"
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "min-h-11")}
             >
               Lihat Semua
-            </Button>
+            </Link>
           </CardHeader>
           <CardContent>
             {recentLogs.length === 0 ? (

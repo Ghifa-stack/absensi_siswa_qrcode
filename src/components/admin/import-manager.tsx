@@ -11,8 +11,9 @@ import {
   Upload,
 } from "lucide-react";
 import { apiFetch } from "@/lib/http/client";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -146,28 +147,22 @@ function ImportTabPanel({ target }: { target: "students" | "teachers" }) {
 
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 gap-2"
-              render={
-                <a href={`/api/admin/import/template?target=${target}&format=xlsx`} download />
-              }
+            <a
+              href={`/api/admin/import/template?target=${target}&format=xlsx`}
+              download
+              className={cn(buttonVariants({ variant: "outline" }), "min-h-11 gap-2")}
             >
               <Download className="size-4" />
               <span>Unduh Template Excel (.xlsx)</span>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 gap-2"
-              render={
-                <a href={`/api/admin/import/template?target=${target}&format=csv`} download />
-              }
+            </a>
+            <a
+              href={`/api/admin/import/template?target=${target}&format=csv`}
+              download
+              className={cn(buttonVariants({ variant: "outline" }), "min-h-11 gap-2")}
             >
               <Download className="size-4" />
               <span>Unduh Template CSV</span>
-            </Button>
+            </a>
           </div>
 
           <div className="flex flex-col gap-3 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center">

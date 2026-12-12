@@ -7,7 +7,8 @@ import { useForm } from "react-hook-form";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 import { z } from "zod";
 import { apiFetch } from "@/lib/http/client";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,10 +115,13 @@ export default function ForgotPasswordPage() {
             </Button>
           </form>
 
-          <Button variant="ghost" className="min-h-11 w-full gap-2" render={<Link href="/login" />}>
+          <Link
+            href="/login"
+            className={cn(buttonVariants({ variant: "ghost" }), "min-h-11 w-full gap-2")}
+          >
             <ArrowLeft className="size-4" />
             <span>Kembali ke Halaman Masuk</span>
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     </div>

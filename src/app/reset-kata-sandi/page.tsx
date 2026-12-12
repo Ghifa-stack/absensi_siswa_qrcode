@@ -8,7 +8,8 @@ import { useForm } from "react-hook-form";
 import { KeyRound, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { apiFetch } from "@/lib/http/client";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -135,9 +136,12 @@ function ResetPasswordContent() {
             </Button>
           </form>
 
-          <Button variant="ghost" className="min-h-11 w-full" render={<Link href="/login" />}>
+          <Link
+            href="/login"
+            className={cn(buttonVariants({ variant: "ghost" }), "min-h-11 w-full")}
+          >
             Kembali ke Halaman Masuk
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     </div>
