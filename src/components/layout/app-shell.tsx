@@ -63,7 +63,10 @@ function getNavItemsForRole(role: UserRole): readonly NavItem[] {
   }
 
   const homeItem: Record<Exclude<UserRole, "ADMIN">, NavItem[]> = {
-    SISWA: [{ label: "Beranda Siswa", href: "/siswa", icon: QrCode }],
+    SISWA: [
+      { label: "Beranda Siswa", href: "/siswa", icon: QrCode },
+      { label: "Scan QR Absensi", href: "/siswa/scan", icon: QrCode },
+    ],
     GURU: [{ label: "Beranda Guru", href: "/guru", icon: BookOpenCheck }],
     WALI_KELAS: [
       { label: "Beranda Wali Kelas", href: "/wali-kelas", icon: UserCheck },

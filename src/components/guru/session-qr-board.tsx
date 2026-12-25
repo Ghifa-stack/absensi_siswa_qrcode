@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  Copy,
   Loader2,
   Maximize2,
   Minimize2,
@@ -18,6 +19,7 @@ import {
 import { QR_ROTATION_SECONDS } from "@/lib/attendance-rules/constants";
 import { apiFetch } from "@/lib/http/client";
 import { cn } from "@/lib/utils";
+import { SessionAttendanceLive } from "@/components/guru/session-attendance-live";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -327,16 +329,36 @@ export function SessionQrBoard({ sessionId }: { sessionId: string }) {
                         style={{ width: `${progressPercent}%` }}
                       />
                     </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="min-h-11 gap-1.5"
-                      onClick={() => qrQuery.refetch()}
-                    >
-                      <RefreshCw className="size-3.5" />
-                      <span>Perbarui QR Sekarang</span>
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-11 gap-1.5"
+                        onClick={() => qrQuery.refetch()}
+                      >
+                        <RefreshCw className="size-3.5" />
+                        <span>Perbarui QR</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 gap-1.5"
+                        onClick={() => {
+                          if (qrQuery.data?.token && navigator.clipboard) {
+                            void navigator.clipboard.writeText(qrQuery.data.token);
+                            setFeedback({
+                              type: "ok",
+                              text: "Token QR aktif disalin untuk input kode manual cadangan.",
+                            });
+                          }
+                        }}
+                      >
+                        <Copy className="size-3.5" />
+                        <span>Salin Kode</span>
+                      </Button>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -422,6 +444,8 @@ export function SessionQrBoard({ sessionId }: { sessionId: string }) {
           </div>
         )}
       </div>
+
+      {!isFullscreen && <SessionAttendanceLive sessionId={sessionId} />}
     </div>
   );
 }

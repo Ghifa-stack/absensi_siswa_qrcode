@@ -4,6 +4,7 @@ import { evaluateSessionOpenEligibility } from "@/lib/attendance-rules/session-r
 import { getSchoolLocalClock, schoolLocalDateTimeToUtc } from "@/lib/attendance-rules/time";
 import { prisma } from "@/lib/db/prisma";
 import { signQrToken } from "@/lib/qr-token";
+import { emitSessionAttendanceEvent } from "@/server/events/attendance-events";
 import { scheduleSessionAutoClose } from "@/server/jobs/boss";
 import { recordAuditLog } from "@/server/services/audit.service";
 import { getSchoolSettings } from "@/server/services/settings.service";
@@ -357,7 +358,7 @@ export async function closeAttendanceSession(params: {
   actorUserId?: string;
   autoClosed?: boolean;
 }) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const session = await tx.attendanceSession.findUnique({
       where: { id: params.sessionId },
       include: {
@@ -444,6 +445,16 @@ export async function closeAttendanceSession(params: {
       alreadyClosed: false,
     };
   });
+
+  if (!result.alreadyClosed) {
+    emitSessionAttendanceEvent({
+      sessionId: params.sessionId,
+      type: "SESSION_CLOSED",
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  return result;
 }
 
 /** Sweep and close any OPEN attendance sessions whose scheduled endTime has passed. */

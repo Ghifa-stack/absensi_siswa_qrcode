@@ -11,6 +11,7 @@ export const ROLE_HOME_PATHS: Record<UserRole, string> = {
 
 const ROUTE_ROLE_RULES: ReadonlyArray<{ prefix: string; roles: readonly UserRole[] }> = [
   { prefix: "/siswa", roles: ["SISWA"] },
+  { prefix: "/api/siswa", roles: ["SISWA"] },
   { prefix: "/guru", roles: ["GURU", "WALI_KELAS"] },
   { prefix: "/api/guru", roles: ["GURU", "WALI_KELAS"] },
   { prefix: "/wali-kelas", roles: ["WALI_KELAS"] },
